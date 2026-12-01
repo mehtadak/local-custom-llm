@@ -6,3 +6,4 @@ pydantic-settings
 httpx
 psutil
 python-multipart
+pypdf

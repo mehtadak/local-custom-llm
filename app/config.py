@@ -6,7 +6,7 @@ class Settings(BaseSettings):
 
     db_name: str = "localllm"
     db_user: str = "localllm"
-    db_password: str = "change-me"
+    db_password: str = "change me"
     db_host: str = "localhost"
     db_port: int = 5432
 
@@ -14,6 +14,8 @@ class Settings(BaseSettings):
     chat_model: str = "llama3.2:3b"      # first-run default only; active model lives in the DB
     embed_model: str = "nomic-embed-text"
     embed_dim: int = 768
+
+    retrieval_max_distance: float = 0.58
 
     @property
     def db_dsn(self) -> str:
