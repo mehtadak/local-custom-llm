@@ -62,9 +62,9 @@ def embed(texts: list[str]) -> list[list[float]]:
     
     return vectors
 
-def chat_stream(messages: list[dict], model: str | None = None) -> Iterator[str]:
+def chat_stream(messages: list[dict], model: str | None = None, temperature: float = 0.2) -> Iterator[str]:
     """Yield the answre one piece at a time as the model generates it."""
-    payload = {"model": model or settings.chat_model, "messages": messages, "stream": True}
+    payload = {"model": model or settings.chat_model, "messages": messages, "stream": True, "options": {"temperature": temperature}}
     timeout = httpx.Timeout(10, read=300) # first token can be slow while the model loads
 
     try:
