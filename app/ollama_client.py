@@ -38,7 +38,7 @@ def is_running() -> bool:
 def list_installed() -> list[dict]:
     try:
         response = httpx.get(_url("/api/tags"), timeout=10)
-    except httpx.ConnectError as e:
+    except (httpx.ConnectError, httpx.TimeoutException) as e:
         raise _not_running() from e
     _raise_for_error(response)
     return [{"name": m["name"], "size": m["size"]} for m in response.json()["models"]]
@@ -63,7 +63,7 @@ def embed(texts: list[str]) -> list[list[float]]:
     return vectors
 
 def chat_stream(messages: list[dict], model: str | None = None, temperature: float = 0.2) -> Iterator[str]:
-    """Yield the answre one piece at a time as the model generates it."""
+    """Yield ("thinking", text) or ("token", text) pieces as the model generates them."""
     payload = {"model": model or settings.chat_model, "messages": messages, "stream": True, "options": {"temperature": temperature}}
     timeout = httpx.Timeout(10, read=300) # first token can be slow while the model loads
 
@@ -76,7 +76,11 @@ def chat_stream(messages: list[dict], model: str | None = None, temperature: flo
                 chunk = json.loads(line)
                 if "error" in chunk:
                     raise OllamaError(chunk["error"])
-                yield chunk.get("message", {}).get("content", "")
+                message = chunk.get("message", {})
+                if message.get("thinking"):
+                    yield "thinking", message["thinking"]
+                if message.get("content"):
+                    yield "token", message["content"]
                 if chunk.get("done"):
                     break
     except httpx.ConnectError as e:

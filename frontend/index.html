@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en" class="booting">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Local LLM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700&family=Hanken+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <div class="shell">
+    <aside class="rail">
+      <a class="brand" href="#/ask">Local LLM</a>
+      <nav aria-label="Main">
+        <a href="#/ask" data-route="ask">Chat</a>
+        <a href="#/documents" data-route="documents">Documents</a>
+        <a href="#/models" data-route="models">Models</a>
+      </nav>
+      <p class="rail-status" id="status" role="status">Checking Ollama</p>
+    </aside>
+
+    <main id="main" tabindex="-1">
+      <section id="view-ask" hidden>
+        <header class="page-head">  
+          <h1>Chat with AI</h1>
+          <p class="meta" id="ask-meta"></p>
+        </header>
+        <div id="ask-body"></div>
+      </section>
+
+      <section id="view-documents" hidden>
+        <header class="page-head">
+          <h1>Documents</h1>
+          <p class="meta">Stored only on this computer</p>
+        </header>
+        <div id="documents-body"></div>
+      </section>
+
+      <section id="view-models" hidden>
+        <header class="page-head">
+          <h1>Models</h1>
+          <p class="meta" id="models-meta"></p>
+        </header>
+        <div id="models-body"></div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

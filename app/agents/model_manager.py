@@ -25,8 +25,11 @@ def get_active() -> str:
 
 def list_models() -> dict:
     """Everything the Models page needs in one call."""
-    running = ollama.is_running()
-    installed = {_key(m["name"]): m for m in ollama.list_installed()} if running else {}
+    try:
+        installed = {_key(m["name"]): m for m in ollama.list_installed()}
+        running = True
+    except ollama.OllamaError:
+        installed, running = {}, False
     embed_key = _key(settings.embed_model)
     active_key = _key(get_active())
 

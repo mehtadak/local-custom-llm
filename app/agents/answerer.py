@@ -78,7 +78,7 @@ def answer(question: str, model: str | None = None) -> Iterator[dict]:
     chunks = retriever.retrieve(question)
     yield {
         "type": "sources",
-        "sources": [{"n": i, "title": c["title"], "text": c["text"][:200]} for i, c in enumerate(chunks, 1)],
+        "sources": [{"n": i, "title": c["title"], "text": c["text"][:200], "distance": round(float(c["distance"]), 3),} for i, c in enumerate(chunks, 1)],
     }
 
     if not chunks:
@@ -102,15 +102,18 @@ def answer(question: str, model: str | None = None) -> Iterator[dict]:
 
     splitter = ThinkSplitter()
     reply: list[str] = []
-    for piece in ollama.chat_stream(messages, model=model):
-        for kind, text in splitter.feed(piece):
-            if kind == "token":
+    for kind, piece in ollama.chat_stream(messages, model=model):
+        if kind == "thinking":
+            yield {"type": "thinking", "text": piece}       # reasoning in its own field
+            continue
+        for part_kind, text in splitter.feed(piece):        # <think> tags inside the text
+            if part_kind == "token":
                 reply.append(text)
-            yield {"type": kind, "text": text}
-    for kind, text in splitter.flush():
-        if kind == "token":
+            yield {"type": part_kind, "text": text}
+    for part_kind, text in splitter.flush():
+        if part_kind == "token":
             reply.append(text)
-        yield {"type": kind, "text": text}
+        yield {"type": part_kind, "text": text}
 
     _save_exchange(question, "".join(reply).strip())
     yield {"type": "done"}
