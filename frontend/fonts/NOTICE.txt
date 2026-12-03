@@ -1,0 +1,4 @@
+Bricolage Grotesque, Hanken Grotesk and JetBrains Mono are licensed under the
+SIL Open Font License 1.1 (https://openfontlicense.org). The files here are the
+Latin subsets, downloaded from fontsource.org. See each font's page there for
+its full license text and copyright notice.
